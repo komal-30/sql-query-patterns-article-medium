@@ -1,0 +1,278 @@
+-- ==========================================
+-- SQL Practice File: 9 Key Patterns with Answers
+-- ==========================================
+
+-- ==========================================
+-- 1. Create Tables
+-- ==========================================
+
+CREATE TABLE students (
+    student_id INT PRIMARY KEY,
+    student_name VARCHAR(50),
+    city VARCHAR(30),
+    age INT
+);
+
+CREATE TABLE courses (
+    course_id INT PRIMARY KEY,
+    course_name VARCHAR(50),
+    student_id INT,
+    score INT
+);
+
+-- ==========================================
+-- 2. Insert Sample Data
+-- ==========================================
+
+INSERT INTO students (student_id, student_name, city, age) VALUES
+(1, 'Alice',  'Dublin',   22),
+(2, 'Bob',    'Cork',     24),
+(3, 'Charlie','Galway',   23),
+(4, 'Diana',  'Dublin',   21),
+(5, 'Ethan',  'Limerick', 25),
+(6, 'Fiona',  'Cork',     22);
+
+INSERT INTO courses (course_id, course_name, student_id, score) VALUES
+(101, 'Maths',     1, 85),
+(102, 'Physics',   1, 78),
+(103, 'Chemistry', 2, 90),
+(104, 'Biology',   3, 70),
+(105, 'English',   4, 88),
+(106, 'History',   5, NULL),
+(107, 'Maths',     NULL, 75);
+
+-- ==========================================
+-- 3. SECTION 1: BASIC SELECT
+-- Keywords: SELECT, DISTINCT, AS, NULL handling
+-- ==========================================
+
+-- Query 1: Select all students
+SELECT * FROM students;
+/*
+Answer:
+student_id | student_name | city     | age
+1          | Alice        | Dublin  | 22
+2          | Bob          | Cork    | 24
+3          | Charlie      | Galway  | 23
+4          | Diana        | Dublin  | 21
+5          | Ethan        | Limerick| 25
+6          | Fiona        | Cork    | 22
+*/
+
+-- Query 2: Select student_name and city
+SELECT student_name, city FROM students;
+/*
+Answer:
+student_name | city
+Alice        | Dublin
+Bob          | Cork
+Charlie      | Galway
+Diana        | Dublin
+Ethan        | Limerick
+Fiona        | Cork
+*/
+
+-- Query 3: Select students from Dublin
+SELECT * FROM students WHERE city = 'Dublin';
+/*
+Answer:
+student_id | student_name | city   | age
+1          | Alice        | Dublin | 22
+4          | Diana        | Dublin | 21
+*/
+
+-- Query 4: Select course_name with alias for score
+SELECT course_name, score AS course_score FROM courses;
+/*
+Answer:
+course_name | course_score
+Maths       | 85
+Physics     | 78
+Chemistry   | 90
+Biology     | 70
+English     | 88
+History     | NULL
+Maths       | 75
+*/
+
+-- Query 5: Select courses without assigned student
+SELECT * FROM courses WHERE student_id IS NULL;
+/*
+Answer:
+course_id | course_name | student_id | score
+107       | Maths       | NULL       | 75
+*/
+
+-- ==========================================
+-- 4. SECTION 2: FILTER WITH WHERE
+-- Keywords: WHERE, =, !=, <, >, BETWEEN, IN, LIKE, IS NULL, AND, OR
+-- ==========================================
+
+-- Query 1: Students aged between 22 and 24
+SELECT * FROM students WHERE age BETWEEN 22 AND 24;
+
+-- Query 2: Students in Dublin or Cork
+SELECT * FROM students WHERE city IN ('Dublin','Cork');
+
+-- Query 3: Students whose name starts with 'A'
+SELECT * FROM students WHERE student_name LIKE 'A%';
+
+-- Query 4: Courses with score greater than 80
+SELECT * FROM courses WHERE score > 80;
+
+-- Query 5: Courses without a score
+SELECT * FROM courses WHERE score IS NULL;
+
+-- ==========================================
+-- 5. SECTION 3: SORTING AND LIMITING
+-- Keywords: ORDER BY, ASC, DESC, multiple columns, LIMIT, OFFSET
+-- ==========================================
+
+-- Query 1: Students ordered by name ascending
+SELECT * FROM students ORDER BY student_name ASC;
+
+-- Query 2: Courses ordered by score descending
+SELECT * FROM courses ORDER BY score DESC;
+
+-- Query 3: Top 3 oldest students
+SELECT * FROM students ORDER BY age DESC LIMIT 3;
+
+-- Query 4: Students ordered by city, then age
+SELECT * FROM students ORDER BY city ASC, age DESC;
+
+-- Query 5: First 2 courses by course_id
+SELECT * FROM courses ORDER BY course_id ASC LIMIT 2;
+
+-- ==========================================
+-- 6. SECTION 4: AGGREGATION
+-- Keywords: COUNT, SUM, AVG, MIN, MAX, COALESCE, arithmetic, conditional
+-- ==========================================
+
+-- Query 1: Count total students
+SELECT COUNT(*) FROM students;
+
+-- Query 2: Average score of courses
+SELECT AVG(score) FROM courses;
+
+-- Query 3: Highest score
+SELECT MAX(score) FROM courses;
+
+-- Query 4: Sum of all student ages
+SELECT SUM(age) FROM students;
+
+-- Query 5: Count students with a non-NULL score
+SELECT COUNT(score) FROM courses;
+
+-- ==========================================
+-- 7. SECTION 5: GROUPING WITH HAVING
+-- Keywords: GROUP BY, HAVING, aggregate functions
+-- ==========================================
+
+-- Query 1: Count students per city
+SELECT city, COUNT(*) FROM students GROUP BY city;
+
+-- Query 2: Average score per student
+SELECT student_id, AVG(score) FROM courses GROUP BY student_id;
+
+-- Query 3: Cities with more than 1 student
+SELECT city, COUNT(*) FROM students GROUP BY city HAVING COUNT(*) > 1;
+
+-- Query 4: Total score per course_name
+SELECT course_name, SUM(score) FROM courses GROUP BY course_name;
+
+-- Query 5: Students per city having average age above 22
+SELECT city, AVG(age) FROM students GROUP BY city HAVING AVG(age) > 22;
+
+-- ==========================================
+-- 8. SECTION 6: CONDITIONAL LOGIC
+-- Keywords: CASE WHEN … THEN … ELSE … END
+-- ==========================================
+
+-- Query 1: Categorize students as Adult or Young
+SELECT student_name, CASE WHEN age >= 23 THEN 'Adult' ELSE 'Young' END AS category FROM students;
+
+-- Query 2: Count students by category
+SELECT CASE WHEN age >= 23 THEN 'Adult' ELSE 'Young' END AS category, COUNT(*) FROM students GROUP BY category;
+
+-- Query 3: Show Passed/Failed based on score
+SELECT course_name, CASE WHEN score >= 75 THEN 'Passed' ELSE 'Failed' END AS result FROM courses;
+
+-- Query 4: Sum scores only for Dublin students
+SELECT SUM(score) FROM courses c JOIN students s ON c.student_id = s.student_id WHERE s.city = 'Dublin';
+
+-- Query 5: Assign grade based on score ranges
+SELECT course_name,
+CASE 
+    WHEN score >= 90 THEN 'A'
+    WHEN score >= 80 THEN 'B'
+    WHEN score >= 70 THEN 'C'
+    ELSE 'D'
+END AS grade
+FROM courses;
+
+-- ==========================================
+-- 9. SECTION 7: JOINS (MULTI-TABLE)
+-- Keywords: INNER JOIN, LEFT JOIN, RIGHT JOIN, FULL OUTER JOIN, CROSS JOIN, SELF JOIN
+-- ==========================================
+
+-- Query 1: Student names with their courses (INNER JOIN)
+SELECT s.student_name, c.course_name FROM students s INNER JOIN courses c ON s.student_id = c.student_id;
+
+-- Query 2: All students with or without courses (LEFT JOIN)
+SELECT s.student_name, c.course_name FROM students s LEFT JOIN courses c ON s.student_id = c.student_id;
+
+-- Query 3: Courses without students (RIGHT JOIN)
+SELECT s.student_name, c.course_name FROM students s RIGHT JOIN courses c ON s.student_id = c.student_id WHERE s.student_id IS NULL;
+
+-- Query 4: Pair students from same city (SELF JOIN)
+SELECT s1.student_name AS student1, s2.student_name AS student2, s1.city FROM students s1 JOIN students s2 ON s1.city = s2.city AND s1.student_id < s2.student_id;
+
+-- Query 5: All possible student-course combinations (CROSS JOIN)
+SELECT s.student_name, c.course_name FROM students s CROSS JOIN courses c;
+
+-- ==========================================
+-- 10. SECTION 8: SUBQUERIES
+-- Keywords: Scalar, Correlated, Nested, Multi-row
+-- ==========================================
+
+-- Query 1: Students enrolled in course with highest course_id
+SELECT student_name FROM students WHERE student_id = (SELECT student_id FROM courses ORDER BY course_id DESC LIMIT 1);
+
+-- Query 2: Courses assigned to student_id 1
+SELECT * FROM courses WHERE student_id = (SELECT student_id FROM students WHERE student_id = 1);
+
+-- Query 3: Students from cities with more than 1 student
+SELECT * FROM students WHERE city IN (SELECT city FROM students GROUP BY city HAVING COUNT(*) > 1);
+
+-- Query 4: Students not enrolled in any course
+SELECT * FROM students WHERE student_id NOT IN (SELECT student_id FROM courses WHERE student_id IS NOT NULL);
+
+-- Query 5: Students whose score is higher than average score
+SELECT student_name FROM students WHERE student_id IN (SELECT student_id FROM courses WHERE score > (SELECT AVG(score) FROM courses));
+
+-- ==========================================
+-- 11. SECTION 9: SET OPERATIONS
+-- Keywords: UNION, UNION ALL, INTERSECT, EXCEPT / NOT IN
+-- ==========================================
+
+-- Query 1: Students from Dublin or Cork (UNION)
+SELECT student_name FROM students WHERE city = 'Dublin'
+UNION
+SELECT student_name FROM students WHERE city = 'Cork';
+
+-- Query 2: Students including duplicates (UNION ALL)
+SELECT student_name FROM students WHERE city = 'Dublin'
+UNION ALL
+SELECT student_name FROM students WHERE city = 'Cork';
+
+-- Query 3: Students enrolled in both Maths and Physics (INTERSECT simulated)
+SELECT student_id FROM courses WHERE course_name = 'Maths'
+AND student_id IN (SELECT student_id FROM courses WHERE course_name = 'Physics');
+
+-- Query 4: Students not enrolled in any course (EXCEPT/NOT IN)
+SELECT * FROM students WHERE student_id NOT IN (SELECT student_id FROM courses WHERE student_id IS NOT NULL);
+
+-- Query 5: Combine student names and course names into a single list (UNION)
+SELECT student_name AS name FROM students
+UNION
+SELECT course_name AS name FROM courses;
